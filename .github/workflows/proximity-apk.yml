@@ -2,7 +2,7 @@ name: Proximity native packages
 
 on:
   push:
-    branches: [main, feature/native-proximity]
+    branches: [Android-proximity-sensor, feature/native-proximity]
   pull_request:
   workflow_dispatch:
 
@@ -113,7 +113,7 @@ jobs:
           path: app/build/outputs/bundle/distribution/proximity.aab
           if-no-files-found: error
       - name: Publish directly installable APKs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'release:')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Android-proximity-sensor' && contains(github.event.head_commit.message, 'release:')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
