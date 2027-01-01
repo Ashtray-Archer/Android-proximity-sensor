@@ -8,7 +8,7 @@ on:
 
 jobs:
   compilers:
-    uses: Ashtray-Archer/utilities-android-phone-user/.github/workflows/ick-compilers.yml@b4587cf189587456b1026226be3195429c905735
+    uses: ./.github/workflows/ick-compilers.yml
 
   model:
     runs-on: ubuntu-24.04
@@ -18,7 +18,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Qualify owned host C producer
         id: ick
-        uses: isomorphisms/ai-ci/ick-host@4ea071a96239f3a29ca6d98454feb59947d87cfe
+        uses: isomorphisms/ai-ci/ick-host@f6d825d15cd3c0c34ae1b43240a463ff5d343090
       - name: Verify proximity model on host
         run: ICK="${{ steps.ick.outputs.compiler }}" sh tests/run-host.sh
 
@@ -27,6 +27,13 @@ jobs:
           repository: isomorphisms/rough.framebuffer
           ref: 83ea1bf4989a8857b9d70c9ae238aa9e0932bf0e
           path: .subpixel
+          persist-credentials: false
+      - name: Check out shared charcoal presentation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/android-NDK
+          ref: 38d6899706d855201239d86e1629e2620c0e8821
+          path: .charcoal
           persist-credentials: false
       - name: Compare the native display with independently composed uncached glyphs
         run: |
@@ -78,11 +85,20 @@ jobs:
           repository: isomorphisms/rough.framebuffer
           ref: 83ea1bf4989a8857b9d70c9ae238aa9e0932bf0e
           path: .subpixel
+      - name: Check out shared charcoal presentation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/android-NDK
+          ref: 38d6899706d855201239d86e1629e2620c0e8821
+          path: .charcoal
+          persist-credentials: false
+      - name: Stage explicit charcoal launch and control resources
+        run: cp -R .charcoal/native/presentation/res/. app/src/main/res/
       - name: Check out shared owned-C producer
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: isomorphisms/ai-ci
-          ref: 4ea071a96239f3a29ca6d98454feb59947d87cfe
+          ref: f6d825d15cd3c0c34ae1b43240a463ff5d343090
           path: .ai-ci-ick
       - name: Download qualified ICK stages
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
