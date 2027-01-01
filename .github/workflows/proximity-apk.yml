@@ -2,7 +2,7 @@ name: Proximity native packages
 
 on:
   push:
-    branches: [main, feature/native-proximity]
+    branches: [Android-proximity-sensor, feature/native-proximity]
   pull_request:
   workflow_dispatch:
 
@@ -21,6 +21,24 @@ jobs:
         uses: isomorphisms/ai-ci/ick-host@4ea071a96239f3a29ca6d98454feb59947d87cfe
       - name: Verify proximity model on host
         run: ICK="${{ steps.ick.outputs.compiler }}" sh tests/run-host.sh
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/rough.framebuffer
+          ref: 83ea1bf4989a8857b9d70c9ae238aa9e0932bf0e
+          path: .subpixel
+          persist-credentials: false
+      - name: Check out shared charcoal presentation
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/android-NDK
+          ref: 38d6899706d855201239d86e1629e2620c0e8821
+          path: .charcoal
+          persist-credentials: false
+      - name: Compare the native display with independently composed uncached glyphs
+        run: |
+          "${{ steps.ick.outputs.compiler }}" -fno-link-libatomic -std=c17 -Wall -Wextra -Werror -Wpedantic -Wshadow -O2 -Imodel -I.subpixel/subpixel/include tests/display.c .subpixel/subpixel/src/curve_patch.c .subpixel/subpixel/src/curve_patch_5x5.c .subpixel/subpixel/src/coverage_plane.c .subpixel/subpixel/src/path.c .subpixel/subpixel/src/font.c .subpixel/subpixel/examples/font_5x7.c -lm -o "$RUNNER_TEMP/display-test"
+          "$RUNNER_TEMP/display-test"
 
   packages:
     needs: [model, compilers]
@@ -161,7 +179,7 @@ jobs:
           path: app/build/outputs/bundle/distribution/proximity.aab
           if-no-files-found: error
       - name: Publish directly installable APKs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'release:')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/Android-proximity-sensor' && contains(github.event.head_commit.message, 'release:')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

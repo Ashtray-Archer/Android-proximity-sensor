@@ -1,3 +1,4 @@
+#ifndef PROXIMITY_DISPLAY_TEST
 #include <android/log.h>
 #include <android/looper.h>
 #include <android/native_window.h>
@@ -5,6 +6,7 @@
 
 #include "proximity_model.h"
 #include "android_proximity.h"
+#endif
 
 #include "subpixel/font.h"
 #include "../../../../.charcoal/native/presentation/charcoal.h"
@@ -318,6 +320,7 @@ static void draw_screen(struct proximity_state *state)
     (void)ANativeWindow_unlockAndPost(state->app->window);
 }
 
+#ifndef PROXIMITY_DISPLAY_TEST
 static void set_sensor_enabled(struct proximity_state *state, bool enabled)
 {
     if (!enabled) {
@@ -427,3 +430,5 @@ void android_main(struct android_app *app)
     android_proximity_close(&state.android_sensor);
     clear_glyph_mask_cache();
 }
+
+#endif
